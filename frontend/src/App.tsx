@@ -1,12 +1,10 @@
 import { useState } from 'react'
 import { CONTRACT_ID, TOKEN_ID, UNIT, connect, getDeal, send, type Deal } from './stellar'
+import './App.css'
 
 const money = (v: bigint) => (Number(v) / Number(UNIT)).toLocaleString()
 const short = (a: string) => `${a.slice(0, 5)}…${a.slice(-5)}`
 const explorer = 'https://stellar.expert/explorer/testnet'
-const input = 'w-full rounded border border-slate-300 px-3 py-2'
-const button = 'rounded bg-emerald-700 px-4 py-2 text-white disabled:opacity-40'
-const card = 'rounded-xl border border-slate-200 bg-white p-5 space-y-3'
 
 export default function App() {
   const [me, setMe] = useState('')
@@ -64,81 +62,137 @@ export default function App() {
   const overdue = status === 'Active' && Date.now() / 1000 > Number(deal!.next_due + deal!.terms.grace)
 
   return (
-    <main className="min-h-screen bg-slate-50 p-4 text-slate-900">
-      <div className="mx-auto max-w-xl space-y-4">
-        <header className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold">Handover</h1>
-            <p className="text-sm text-slate-500">Staged business buyouts on Stellar testnet</p>
-          </div>
-          <button className={button} disabled={busy} onClick={() => run(async () => setMe(await connect()))}>
-            {me ? short(me) : 'Connect Freighter'}
+    <main className="app-shell">
+      <div className="dashboard">
+        <header className="topbar">
+          <a className="brand" href="#" aria-label="Handover home">
+            <span className="brand-mark">H</span>
+            <span>handover</span>
+          </a>
+          <button className="button button-connect" disabled={busy} onClick={() => run(async () => setMe(await connect()))}>
+            <span className={`connection-dot${me ? ' is-connected' : ''}`} />
+            {me ? short(me) : 'Connect wallet'}
           </button>
         </header>
 
-        <section className={card}>
-          <label className="block text-sm font-medium">Deal number</label>
-          <div className="flex gap-2">
-            <input className={input} inputMode="numeric" value={id}
+        <section className="intro">
+          <span className="eyebrow"><span className="eyebrow-dot" /> STELLAR TESTNET</span>
+          <h1>Ownership, <span>on your terms.</span></h1>
+          <p>Buy or sell a business stake through simple, staged payments.</p>
+        </section>
+
+        <section className="panel lookup-panel">
+          <div className="lookup-copy">
+            <span className="section-label">FIND A DEAL</span>
+            <span className="muted-copy">Enter a deal number to view its progress.</span>
+          </div>
+          <div className="lookup-controls">
+            <input className="field" aria-label="Deal number" inputMode="numeric" value={id}
               onChange={(e) => { setId(e.target.value.replace(/\D/g, '')); setDeal(undefined) }} />
-            <button className={button} disabled={busy || !id} onClick={() => load()}>Load</button>
+            <button className="button button-primary" disabled={busy || !id} onClick={() => load()}>Load deal <span aria-hidden="true">→</span></button>
           </div>
         </section>
 
-        {busy && <p className="text-sm">Working…</p>}
-        {message && <p className="rounded bg-amber-100 p-3 text-sm break-words">{message}</p>}
-        {hash && <a className="block text-sm text-emerald-700 underline" href={`${explorer}/tx/${hash}`} target="_blank">View last transaction</a>}
+        {busy && <p className="notice notice-working" role="status"><span className="spinner" /> Working…</p>}
+        {message && <p className="notice notice-message" role="status">{message}</p>}
+        {hash && <a className="transaction-link" href={`${explorer}/tx/${hash}`} target="_blank" rel="noreferrer">View transaction on Stellar Expert <span aria-hidden="true">↗</span></a>}
 
         {deal && (
-          <section className={card}>
-            <div className="flex justify-between font-semibold">
-              <span>Buyer owns {stake}%</span>
-              <span>{status}{overdue && ' · overdue'}</span>
+          <section className="panel deal-panel">
+            <div className="deal-heading">
+              <div>
+                <span className="section-label">DEAL #{id}</span>
+                <h2>Ownership progress</h2>
+              </div>
+              <span className={`status-badge${overdue ? ' status-overdue' : ''}`}>
+                <span className="status-dot" />{overdue ? 'Overdue' : status}
+              </span>
             </div>
-            <div className="h-3 overflow-hidden rounded bg-slate-200">
-              <div className="h-full bg-emerald-600"
+
+            <div className="ownership-summary">
+              <strong>{stake}<span>%</span></strong>
+              <span>of the business transferred</span>
+            </div>
+            <div className="progress-track" role="progressbar" aria-label="Ownership transferred"
+              aria-valuenow={Number(deal.units_released)} aria-valuemin={0} aria-valuemax={Number(deal.terms.total_units)}>
+              <div className="progress-fill"
                 style={{ width: `${(Number(deal.units_released) / Number(deal.terms.total_units)) * 100}%` }} />
             </div>
-            <p className="text-sm">
-              Paid {money(deal.paid)} of {money(deal.terms.price)} TestUSDC ·{' '}
-              {String(deal.units_released)} of {String(deal.terms.total_units)} units
-            </p>
-            {status === 'Active' && <p className="text-sm">Next payment due {new Date(Number(deal.next_due) * 1000).toLocaleString()}</p>}
-            <p className="text-sm text-slate-500">Founder {short(deal.terms.seller)} · Buyer {short(deal.terms.buyer)}</p>
+            <div className="metrics">
+              <div className="metric">
+                <span>Paid so far</span>
+                <strong>{money(deal.paid)} <small>TestUSDC</small></strong>
+              </div>
+              <div className="metric">
+                <span>Total price</span>
+                <strong>{money(deal.terms.price)} <small>TestUSDC</small></strong>
+              </div>
+              <div className="metric">
+                <span>Units transferred</span>
+                <strong>{String(deal.units_released)} <small>/ {String(deal.terms.total_units)}</small></strong>
+              </div>
+            </div>
+            <div className="deal-details">
+              <div className="party-row">
+                <span>Founder <strong>{short(deal.terms.seller)}</strong></span>
+                <span>Buyer <strong>{short(deal.terms.buyer)}</strong></span>
+              </div>
+              {status === 'Active' && (
+                <div className={`due-row${overdue ? ' is-overdue' : ''}`}>
+                  <span>{overdue ? 'Payment overdue' : 'Next payment due'}</span>
+                  <strong>{new Date(Number(deal.next_due) * 1000).toLocaleString()}</strong>
+                </div>
+              )}
+            </div>
 
             {isBuyer && status === 'Created' && (
-              <button className={button} disabled={busy} onClick={() => act('accept')}>
-                Accept and pay {money(deal.terms.down_payment)}
+              <button className="button button-primary action-button" disabled={busy} onClick={() => act('accept')}>
+                Accept deal and pay {money(deal.terms.down_payment)} <span aria-hidden="true">→</span>
               </button>
             )}
             {isBuyer && status === 'Active' && (
-              <div className="flex gap-2">
-                <input className={input} type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} />
-                <button className={button} disabled={busy || !(Number(amount) > 0)}
+              <div className="action-row">
+                <label className="payment-field">
+                  <span>Payment amount <small>TestUSDC</small></span>
+                  <input className="field" type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} />
+                </label>
+                <button className="button button-primary pay-button" disabled={busy || !(Number(amount) > 0)}
                   onClick={() => act('pay', { amount: BigInt(Math.round(Number(amount) * Number(UNIT))) })}>
-                  Pay
+                  Make payment <span aria-hidden="true">→</span>
                 </button>
               </div>
             )}
             {isSeller && status === 'Active' && (
-              <button className={button} disabled={busy || !overdue} onClick={() => act('declare_default')}>Declare default</button>
+              <button className="button button-secondary action-button" disabled={busy || !overdue} onClick={() => act('declare_default')}>Declare default</button>
             )}
             {isSeller && status === 'Created' && (
-              <button className={button} disabled={busy} onClick={() => act('cancel')}>Cancel deal</button>
+              <button className="button button-secondary action-button" disabled={busy} onClick={() => act('cancel')}>Cancel deal</button>
             )}
           </section>
         )}
 
         {me && (
-          <section className={card}>
-            <h2 className="font-semibold">New deal (you are the founder)</h2>
-            <p className="text-sm text-slate-500">60% stake for 12,000: 2,000 down, then 1,000 every 10 minutes.</p>
-            <input className={input} placeholder="Buyer address (G…)" value={buyer} onChange={(e) => setBuyer(e.target.value)} />
-            <button className={button} disabled={busy || buyer.trim().length !== 56} onClick={create}>Create deal</button>
+          <section className="panel create-panel">
+            <div className="create-heading">
+              <div>
+                <span className="section-label">FOR FOUNDERS</span>
+                <h2>Create a deal</h2>
+              </div>
+              <span className="create-mark" aria-hidden="true">＋</span>
+            </div>
+            <p>60% stake for 12,000 TestUSDC. 2,000 down, then 1,000 every 10 minutes.</p>
+            <label className="buyer-field">
+              <span>Buyer wallet address</span>
+              <input className="field" placeholder="Starts with G…" value={buyer} onChange={(e) => setBuyer(e.target.value)} />
+            </label>
+            <button className="button button-primary action-button" disabled={busy || buyer.trim().length !== 56} onClick={create}>Create deal <span aria-hidden="true">→</span></button>
           </section>
         )}
 
-        <a className="block text-sm underline" href={`${explorer}/contract/${CONTRACT_ID}`} target="_blank">Contract on Stellar Expert</a>
+        <footer className="footer">
+          <span>Built on Stellar</span>
+          <a href={`${explorer}/contract/${CONTRACT_ID}`} target="_blank" rel="noreferrer">View contract <span aria-hidden="true">↗</span></a>
+        </footer>
       </div>
     </main>
   )
