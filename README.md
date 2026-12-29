@@ -47,8 +47,10 @@ Design choices:
 - One buyer per deal. No syndicates, revenue tracking or Naira ramps.
 - Not audited. Testnet only.
 
-Links
+## Links
 
-[Contract](https://stellar.expert/explorer/testnet/contract/CDLPTYCOKENAEYNMBTQZ3NWKU7MR7NJQ2HS53RKKPIPWSQHNOY3CAAWQ)
-[Instalment payment](https://stellar.expert/explorer/testnet/tx/049014778859e5f75b850905fcaac8fae364e7e567e6b4d9add54e7c3711a57a)
-[Default on a missed payment](https://stellar.expert/explorer/testnet/tx/2e6d082946e00a8855627b3e5ea63b101bfb31940ecd6ac57dbb7b059ca61c4b)
+1. [Contract](https://stellar.expert/explorer/testnet/contract/CDLPTYCOKENAEYNMBTQZ3NWKU7MR7NJQ2HS53RKKPIPWSQHNOY3CAAWQ)
+
+2. [Instalment payment](https://stellar.expert/explorer/testnet/tx/049014778859e5f75b850905fcaac8fae364e7e567e6b4d9add54e7c3711a57a)
+
+3. [Default on a missed payment](https://stellar.expert/explorer/testnet/tx/2e6d082946e00a8855627b3e5ea63b101bfb31940ecd6ac57dbb7b059ca61c4b)
