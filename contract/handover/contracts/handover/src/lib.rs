@@ -108,6 +108,7 @@ impl Handover {
             || t.down_payment < 0
             || t.down_payment >= t.price
             || t.installment <= 0
+            || t.installment > t.price - t.down_payment
             || t.interval == 0
             // Guarantees the release calculation can never overflow later.
             || t.price.checked_mul(t.total_units).is_none()

@@ -201,6 +201,7 @@ fn invalid_terms_and_unknown_deals_are_rejected() {
         Terms { down_payment: -1, ..good.clone() },
         Terms { down_payment: good.price, ..good.clone() },
         Terms { installment: 0, ..good.clone() },
+        Terms { installment: good.price - good.down_payment + 1, ..good.clone() },
         Terms { interval: 0, ..good.clone() },
         Terms { total_units: i128::MAX, ..good.clone() },
     ];
@@ -208,4 +209,16 @@ fn invalid_terms_and_unknown_deals_are_rejected() {
         assert_eq!(s.app.try_create_deal(&terms), Err(Ok(Error::InvalidTerms)));
     }
     assert_eq!(s.app.try_get_deal(&99), Err(Ok(Error::DealNotFound)));
+}
+
+#[test]
+fn installment_may_equal_the_balance_after_the_down_payment() {
+    let mut s = setup();
+    s.terms.installment = s.terms.price - s.terms.down_payment;
+    let id = s.app.create_deal(&s.terms);
+    s.app.accept(&id);
+    s.app.pay(&id, &(10_000 * U));
+    let deal = s.app.get_deal(&id);
+    assert_eq!(deal.status, Status::Completed);
+    assert_eq!(deal.units_released, s.terms.total_units);
 }
