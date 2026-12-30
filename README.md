@@ -4,6 +4,8 @@ Staged business buyouts on Stellar. A founder sells a stake in instalments.
 Each payment goes to the founder and releases share units to the buyer in the
 same transaction.
 
+> Note: this is currently an MVP(proof of concept), as improvement on the product will continue with time and more research into the ecosystem for Nigeria. 
+
 ## Status
 
 - Contract: written, 12 unit tests passing, builds to WebAssembly.
